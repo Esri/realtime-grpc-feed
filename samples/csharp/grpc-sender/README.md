@@ -37,6 +37,53 @@ This is a C# .Net console application to send data from a delimited text file to
 
 Detailed instructions are in the "Deploy grpc-sender to Azure App Service using Visual Studio Code .pdf" file in this repo.
 
+## ArcGIS Enterprise 12.3
+
+Choose a [connection method](../../../README.md#connecting-to-arcgis-velocity-in-arcgis-enterprise-123). `Program.cs` currently adds `https://` and `:443` to `gRPC_endpoint_URL`. For direct access, replace the channel creation line with:
+
+```csharp
+using var channel = GrpcChannel.ForAddress("https://velocity.example.com:7145");
+```
+
+With server-side rewriting on port 443, set `gRPC_endpoint_URL` to `gis.example.com` and keep the original channel. For a Web Adaptor **without** rewriting, add this nested class inside `Program` and replace `/velocity` with your context:
+
+```csharp
+sealed class WebAdaptorHandler : DelegatingHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var uri = new UriBuilder(request.RequestUri);
+        uri.Path = "/velocity" + uri.Path;
+        request.RequestUri = uri.Uri;
+        return base.SendAsync(request, cancellationToken);
+    }
+}
+```
+
+Use the handler only on the feed channel. Replace the channel creation line with:
+
+```csharp
+using var handler = new WebAdaptorHandler { InnerHandler = new HttpClientHandler() };
+using var channel = GrpcChannel.ForAddress("https://gis.example.com:443",
+    new GrpcChannelOptions { HttpHandler = handler });
+```
+
+Keep `grpcClient` and `metadata` as in the sample. Set `streamData` to `false` for unary requests or `true` for streaming. These are the corresponding calls with a populated `request`:
+
+```csharp
+// Unary
+response = await grpcClient.SendAsync(request, metadata);
+```
+
+```csharp
+// Client streaming
+using var stream = grpcClient.Stream(metadata);
+await stream.RequestStream.WriteAsync(request); // Repeat for each request.
+await stream.RequestStream.CompleteAsync();
+response = await stream.ResponseAsync;
+```
+
 ## Requirements
 
 * A delimited text file of events you wish to simulate. It must be hosted in a place where it is accessible by URL such as an Amazon S3 bucket. To get started you may use the sample file hosted in this repo (https://a4iot-test-data.s3.us-west-2.amazonaws.com/point/Charlotte_Simulations/57Buses_in_CharlotteNC.csv).
