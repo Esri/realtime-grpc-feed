@@ -17,9 +17,9 @@ Additional documentation can be found [here](https://github.com/Esri/realtime-gr
     b. java GRPCExampleSync.java<br>
 
 
-## ArcGIS Enterprise 12.3
+## ArcGIS Enterprise 12.3 and later
 
-Choose a [connection method](../../README.md#connecting-to-arcgis-velocity-in-arcgis-enterprise-123). In `IGRPCExample.java`, set `HOST_NAME` and `HOST_PORT` to `velocity.example.com` and `7145` for direct access, or `gis.example.com` and `443` for Web Adaptor. Use the complete `grpc-path` value from the feed details, not the Web Adaptor context.
+Choose a [connection method](../../README.md#connecting-to-arcgis-velocity-in-arcgis-enterprise-123-and-later). In `IGRPCExample.java`, set `HOST_NAME` and `HOST_PORT` to `velocity.example.com` and `7145` for direct access, or `gis.example.com` and `443` for Web Adaptor. Use the complete `grpc-path` value from the feed details, not the Web Adaptor context.
 
 For direct access or a Web Adaptor with server-side rewriting, keep `getChannel()` unchanged. **Without rewriting**, add the following interceptor to the channel in `GRPCExample.java`. Replace `velocity` with the context **without** leading or trailing slashes. Java gRPC adds the leading slash on the wire.
 

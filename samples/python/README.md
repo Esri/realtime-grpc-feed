@@ -6,9 +6,9 @@ The two python files: `velocity_grpc_pb2_grpc.py` and `velocity_grpc_pb2.py` are
 
 The script sends synchronous unary requests. Each request receives a response before the next is sent. See the [gRPC Python performance guide](https://grpc.io/docs/guides/performance/#python) for streaming trade-offs.
 
-## ArcGIS Enterprise 12.3
+## ArcGIS Enterprise 12.3 and later
 
-Choose a [connection method](../../README.md#connecting-to-arcgis-velocity-in-arcgis-enterprise-123). For direct access, set `SERVER_URL = "velocity.example.com:7145"`. For a Web Adaptor with server-side rewriting, set `SERVER_URL = "gis.example.com:443"`. In both cases, keep the generated stub:
+Choose a [connection method](../../README.md#connecting-to-arcgis-velocity-in-arcgis-enterprise-123-and-later). For direct access, set `SERVER_URL = "velocity.example.com:7145"`. For a Web Adaptor with server-side rewriting, set `SERVER_URL = "gis.example.com:443"`. In both cases, keep the generated stub:
 
 ```python
 stub = velocity_grpc_pb2_grpc.GrpcFeedStub(channel)

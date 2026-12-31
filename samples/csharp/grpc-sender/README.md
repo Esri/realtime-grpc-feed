@@ -37,9 +37,9 @@ This is a C# .Net console application to send data from a delimited text file to
 
 Detailed instructions are in the "Deploy grpc-sender to Azure App Service using Visual Studio Code .pdf" file in this repo.
 
-## ArcGIS Enterprise 12.3
+## ArcGIS Enterprise 12.3 and later
 
-Choose a [connection method](../../../README.md#connecting-to-arcgis-velocity-in-arcgis-enterprise-123). `Program.cs` currently adds `https://` and `:443` to `gRPC_endpoint_URL`. For direct access, replace the channel creation line with:
+Choose a [connection method](../../../README.md#connecting-to-arcgis-velocity-in-arcgis-enterprise-123-and-later). `Program.cs` currently adds `https://` and `:443` to `gRPC_endpoint_URL`. For direct access, replace the channel creation line with:
 
 ```csharp
 using var channel = GrpcChannel.ForAddress("https://velocity.example.com:7145");
