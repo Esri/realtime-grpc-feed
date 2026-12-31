@@ -16,9 +16,25 @@ This repo contains resources for developers interested in creating clients to gR
 3. Make use of the reference imlementations available in this repo for guidance when creating your own clients.
 4. Alternatively, instead of using the provided precompiled libraries, create your own by downloading the `velocity_grpc.proto` file and compiling it it using the protocol buffer compiler. Use the resulting client libraries in your client codebase.
 
+## Connecting to ArcGIS Velocity in ArcGIS Enterprise 12.3 and later
+
+Ask your administrator for the host, port, and, if applicable, the ArcGIS Web Adaptor context. The endpoint on the feed details page may not include the public Web Adaptor address. These examples use `/velocity` as the context. For ArcGIS Velocity in ArcGIS Online, continue using the endpoint from the feed details page.
+
+| Connection | Example TLS target | What the client sends for `Send` |
+| --- | --- | --- |
+| Direct to Velocity Server, if permitted by your network | `velocity.example.com:7145` | `/esri.realtime.core.grpc.GrpcFeed/Send` |
+| Through Web Adaptor | `gis.example.com:443` | `/velocity/esri.realtime.core.grpc.GrpcFeed/Send` |
+| Through Web Adaptor with server-side URL rewriting | `gis.example.com:443` | `/esri.realtime.core.grpc.GrpcFeed/Send` |
+
+For client streaming, replace `Send` with `Stream`. Use HTTP/2 over TLS and trust the certificate for the host you connect to. Keep the feed's `grpc-path` metadata value and any required authorization token unchanged. `grpc-path` identifies the feed; it is **not** the URL path.
+
+Generated clients normally send the standard method path. Adding `/velocity` to the channel address alone may not change it. Either prefix the methods in your client or ask your administrator to configure and verify an internal rewrite for both methods, not an HTTP redirect. **Apply the prefix only once.** With a rewrite, keep the generated client and change only the connection target.
+
+Use the [Python](samples/python/README.md#arcgis-enterprise-123-and-later), [Java](samples/java/README.md#arcgis-enterprise-123-and-later), or [C#](samples/csharp/grpc-sender/README.md#arcgis-enterprise-123-and-later) sample bindings, or generate a client from the current [velocity_grpc.proto](proto/velocity_grpc.proto). The older bindings in `libs/` use `/GrpcFeed/send` and `/GrpcFeed/stream`, which do not match the Enterprise methods. Do not edit generated files.
+
 ## Requirements
 
-* Subscription to ArcGIS Velocity
+* Access to ArcGIS Velocity
 * IDE appropriate for your development scenario
 
 ## Resources

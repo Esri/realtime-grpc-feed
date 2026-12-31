@@ -17,6 +17,42 @@ Additional documentation can be found [here](https://github.com/Esri/realtime-gr
     b. java GRPCExampleSync.java<br>
 
 
+## ArcGIS Enterprise 12.3 and later
+
+Choose a [connection method](../../README.md#connecting-to-arcgis-velocity-in-arcgis-enterprise-123-and-later). In `IGRPCExample.java`, set `HOST_NAME` and `HOST_PORT` to `velocity.example.com` and `7145` for direct access, or `gis.example.com` and `443` for Web Adaptor. Use the complete `grpc-path` value from the feed details, not the Web Adaptor context.
+
+For direct access or a Web Adaptor with server-side rewriting, keep `getChannel()` unchanged. **Without rewriting**, add the following interceptor to the channel in `GRPCExample.java`. Replace `velocity` with the context **without** leading or trailing slashes. Java gRPC adds the leading slash on the wire.
+
+```java
+// Replace the channel assignment inside getChannel().
+channel = NettyChannelBuilder.forAddress(HOST_NAME, HOST_PORT)
+    .useTransportSecurity()
+    .intercept(new io.grpc.ClientInterceptor() {
+      @Override
+      public <ReqT, RespT> io.grpc.ClientCall<ReqT, RespT> interceptCall(
+          io.grpc.MethodDescriptor<ReqT, RespT> method,
+          io.grpc.CallOptions options, io.grpc.Channel next) {
+        return next.newCall(method.toBuilder()
+            .setFullMethodName("velocity/" + method.getFullMethodName())
+            .build(), options);
+      }
+    }).build();
+```
+
+Use this channel only for the feed. The existing stubs still attach the feed metadata and authorization. Choose the appropriate call for your data:
+
+```java
+// GRPCExampleSync: one request, one response.
+Response response = blockingStub.send(request);
+```
+
+```java
+// GRPCExampleAsync: the existing responseObserver receives the final response.
+StreamObserver<Request> input = asyncStub.stream(responseObserver);
+input.onNext(request); // Repeat for each request.
+input.onCompleted();
+```
+
 # Building
 Open a command prompt on your machine and verify you have Java and Maven installed on your machine
 1. javac -version
